@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Touch Football Rankings</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { font-family: system-ui, sans-serif; }
+    .rank-1 { background: linear-gradient(135deg, #fde047, #eab308); color: black; font-weight: bold; box-shadow: 0 4px 10px rgba(234, 179, 8, 0.2); }
+    .rank-2 { background: linear-gradient(135deg, #f3f4f6, #9ca3af); color: black; font-weight: bold; }
+    .rank-3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: white; font-weight: bold; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-200 min-h-screen">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-bold text-white tracking-tight">Touch Football Rankings</h1>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex justify-center mb-8">
+      <div class="inline-flex bg-gray-900 border border-gray-800 rounded-2xl p-1.5 shadow-sm">
+        <button onclick="switchTab(0)" id="tab-0" class="tab-btn px-8 py-2.5 rounded-xl font-semibold transition-all duration-200">Players</button>
+        <button onclick="switchTab(1)" id="tab-1" class="tab-btn px-8 py-2.5 rounded-xl font-semibold transition-all duration-200">Clans</button>
+      </div>
+    </div>
+
+    <!-- Region Filters -->
+    <div id="regionFilters" class="flex gap-3 overflow-x-auto pb-4 mb-6 scrollbar-hide">
+      <button onclick="filterRegion(0)" id="region-0" class="region-btn">General</button>
+      <button onclick="filterRegion(1)" id="region-1" class="region-btn">NA</button>
+      <button onclick="filterRegion(2)" id="region-2" class="region-btn">EU</button>
+      <button onclick="filterRegion(3)" id="region-3" class="region-btn">Other</button>
+    </div>
+
+    <!-- Search -->
+    <div class="relative mb-6 group">
+      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search by name..." class="w-full bg-gray-900 border border-gray-800 rounded-2xl px-5 py-4 text-base text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all shadow-sm">
+      <i class="fa-solid fa-magnifying-glass absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-yellow-500 transition-colors"></i>
+    </div>
+
+    <!-- Rankings Table -->
+    <div class="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 shadow-lg">
+      <table class="w-full text-sm sm:text-base">
+        <thead class="bg-gray-900/50">
+          <tr class="border-b border-gray-800">
+            <th class="px-6 py-4 text-left font-semibold text-gray-400 w-20">Rank</th>
+            <th class="px-6 py-4 text-left font-semibold text-gray-400" id="nameHeader">Player</th>
+            <th class="px-6 py-4 text-right font-semibold text-gray-400" id="regionHeader">Region</th>
+          </tr>
+        </thead>
+        <tbody id="rankingTable" class="divide-y divide-gray-800/60"></tbody>
+      </table>
+      
+      <div id="emptyState" class="hidden text-center py-12 text-gray-500">
+        <i class="fa-solid fa-ghost text-3xl mb-3 opacity-50"></i>
+        <p>No results found</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =======================================================
+    // EDIT YOUR LEADERBOARD DATA HERE
+    // =======================================================
+    // Regions available: "NA", "EU", "Other"
+    
+    const PLAYERS_LEADERBOARD = [
+      { rank: 1, name: "LightningStriker7", region: "NA" },
+      { rank: 2, name: "GoalGod_X", region: "EU" },
+      { rank: 3, name: "TouchKing42", region: "NA" },
+      { rank: 4, name: "RobloxBallKing", region: "EU" },
+      { rank: 5, name: "SpeedDemon88", region: "Other" },
+      { rank: 6, name: "CaptainTouch", region: "NA" },
+      { rank: 7, name: "EuroFinisher", region: "EU" },
+      { rank: 8, name: "BallWizard99", region: "Other" },
+      { rank: 9, name: "QuickFeetRoblox", region: "NA" },
+    ];
+
+    const CLANS_LEADERBOARD = [
+      { rank: 1, name: "Elite Touch FC" },
+      { rank: 2, name: "Phantom Strikers" },
+      { rank: 3, name: "Roblox United" },
+      { rank: 4, name: "Shadow League" },
+      { rank: 5, name: "Goal Machine" },
+      { rank: 6, name: "Victory Touch" },
+    ];
+
+    // =======================================================
+    // SYSTEM LOGIC (No need to touch anything below this line)
+    // =======================================================
+    let currentTab = 0;
+    let currentRegion = 0;
+
+    function renderTable(data) {
+      const tbody = document.getElementById('rankingTable');
+      const emptyState = document.getElementById('emptyState');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-800/50 transition-colors duration-150 group';
+
+        let rankBadge = `<span class="text-gray-400 font-semibold inline-flex w-8 h-8 items-center justify-center">${item.rank}</span>`;
+        if (item.rank === 1) rankBadge = `<span class="rank-1 inline-flex w-8 h-8 items-center justify-center rounded-xl">${item.rank}</span>`;
+        else if (item.rank === 2) rankBadge = `<span class="rank-2 inline-flex w-8 h-8 items-center justify-center rounded-xl">${item.rank}</span>`;
+        else if (item.rank === 3) rankBadge = `<span class="rank-3 inline-flex w-8 h-8 items-center justify-center rounded-xl">${item.rank}</span>`;
+
+        tr.innerHTML = `
+          <td class="px-6 py-4">${rankBadge}</td>
+          <td class="px-6 py-4 font-medium text-gray-200 group-hover:text-white transition-colors">${item.name}</td>
+          ${currentTab === 0 ? `<td class="px-6 py-4 text-right text-gray-500">${item.region}</td>` : ''}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tab0 = document.getElementById('tab-0');
+      const tab1 = document.getElementById('tab-1');
+      
+      const activeClass = "tab-btn px-8 py-2.5 rounded-xl font-semibold bg-white text-black shadow-sm transition-all duration-200";
+      const inactiveClass = "tab-btn px-8 py-2.5 rounded-xl font-semibold text-gray-400 hover:text-white transition-all duration-200";
+
+      tab0.className = tab === 0 ? activeClass : inactiveClass;
+      tab1.className = tab === 1 ? activeClass : inactiveClass;
+
+      document.getElementById('nameHeader').textContent = tab === 0 ? 'Player' : 'Clan';
+      document.getElementById('regionHeader').style.display = tab === 0 ? 'table-cell' : 'none';
+      document.getElementById('regionFilters').style.display = tab === 0 ? 'flex' : 'none';
+
+      currentRegion = 0;
+      document.getElementById('searchInput').value = '';
+      
+      updateRegionStyles();
+      applyFilters();
+    }
+
+    function filterRegion(region) {
+      currentRegion = region;
+      updateRegionStyles();
+      applyFilters();
+    }
+
+    function updateRegionStyles() {
+      const activeClass = "region-btn px-6 py-2 rounded-xl bg-white text-black font-medium whitespace-nowrap shadow-sm transition-all duration-200";
+      const inactiveClass = "region-btn px-6 py-2 rounded-xl bg-gray-900 border border-gray-800 text-gray-400 hover:bg-gray-800 hover:text-white whitespace-nowrap transition-all duration-200";
+
+      document.querySelectorAll('.region-btn').forEach((btn, i) => {
+        btn.className = i === currentRegion ? activeClass : inactiveClass;
+      });
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      let data = currentTab === 0 ? [...PLAYERS_LEADERBOARD] : [...CLANS_LEADERBOARD];
+      
+      if (currentTab === 0 && currentRegion !== 0) {
+        const regions = ['General', 'NA', 'EU', 'Other'];
+        data = data.filter(item => item.region === regions[currentRegion]);
+      }
+
+      if (query) {
+        data = data.filter(item => item.name.toLowerCase().includes(query));
+      }
+      
+      renderTable(data);
+    }
+
+    window.onload = () => {
+      switchTab(0);
+    };
+  </script>
+</body>
+</html>
+
