@@ -7,62 +7,82 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <style>
-    body { font-family: system-ui, sans-serif; }
-    .rank-1 { background: linear-gradient(135deg, #fde047, #eab308); color: black; font-weight: bold; box-shadow: 0 4px 10px rgba(234, 179, 8, 0.2); }
-    .rank-2 { background: linear-gradient(135deg, #f3f4f6, #9ca3af); color: black; font-weight: bold; }
-    .rank-3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: white; font-weight: bold; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+    .rank-1 { background: linear-gradient(135deg, #fde047, #eab308); color: #000; font-weight: 700; box-shadow: 0 0 12px rgba(234, 179, 8, 0.4); }
+    .rank-2 { background: linear-gradient(135deg, #f3f4f6, #9ca3af); color: #000; font-weight: 700; box-shadow: 0 0 12px rgba(156, 163, 175, 0.2); }
+    .rank-3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: #fff; font-weight: 700; box-shadow: 0 0 12px rgba(194, 65, 12, 0.3); }
+    
+    /* Smooth scrollbar hide */
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-gray-950 text-gray-200 min-h-screen">
-  <div class="max-w-4xl mx-auto px-4 py-8">
-    <!-- Header -->
-    <div class="text-center mb-10">
-      <h1 class="text-4xl font-bold text-white tracking-tight">Touch Football Rankings</h1>
-    </div>
-
-    <!-- Tabs -->
-    <div class="flex justify-center mb-8">
-      <div class="inline-flex bg-gray-900 border border-gray-800 rounded-2xl p-1.5 shadow-sm">
-        <button onclick="switchTab(0)" id="tab-0" class="tab-btn px-8 py-2.5 rounded-xl font-semibold transition-all duration-200">Players</button>
-        <button onclick="switchTab(1)" id="tab-1" class="tab-btn px-8 py-2.5 rounded-xl font-semibold transition-all duration-200">Clans</button>
+<body class="bg-[#0b0f19] text-gray-200 min-h-screen selection:bg-yellow-500 selection:text-black antialiased">
+  <div class="max-w-2xl mx-auto px-4 py-8">
+    
+    <!-- Header Section -->
+    <div class="text-center mb-6">
+      <h1 class="text-3xl font-extrabold text-white tracking-tight sm:text-4xl bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">
+        Touch Football Rankings
+      </h1>
+      <p class="text-xs text-gray-500 mt-2 tracking-wide uppercase">The best players & clans in the community</p>
+      
+      <!-- EST Timestamp -->
+      <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 bg-gray-900/50 border border-gray-800/80 rounded-full text-[11px] text-gray-400 font-medium shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Last Updated: <span class="text-gray-300 font-semibold">Jun 4, 2026, 12:34 AM EST</span></span>
       </div>
     </div>
 
+    <!-- Main Navigation Tabs -->
+    <div class="flex justify-center gap-2 mb-4">
+      <button onclick="switchTab(0)" id="tab-0" class="flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
+      <button onclick="switchTab(1)" id="tab-1" class="flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
+    </div>
+
     <!-- Region Filters -->
-    <div id="regionFilters" class="flex gap-3 overflow-x-auto pb-4 mb-6 scrollbar-hide">
-      <button onclick="filterRegion(0)" id="region-0" class="region-btn">General</button>
-      <button onclick="filterRegion(1)" id="region-1" class="region-btn">NA</button>
-      <button onclick="filterRegion(2)" id="region-2" class="region-btn">EU</button>
-      <button onclick="filterRegion(3)" id="region-3" class="region-btn">Other</button>
+    <div id="regionFilters" class="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide snap-x">
+      <button onclick="filterRegion(0)" id="region-0" class="region-btn snap-items">General</button>
+      <button onclick="filterRegion(1)" id="region-1" class="region-btn snap-items">NA</button>
+      <button onclick="filterRegion(2)" id="region-2" class="region-btn snap-items">EU</button>
+      <button onclick="filterRegion(3)" id="region-3" class="region-btn snap-items">Other</button>
     </div>
 
-    <!-- Search -->
-    <div class="relative mb-6 group">
-      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search by name..." class="w-full bg-gray-900 border border-gray-800 rounded-2xl px-5 py-4 text-base text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all shadow-sm">
-      <i class="fa-solid fa-magnifying-glass absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-yellow-500 transition-colors"></i>
+    <!-- Search Box -->
+    <div class="relative mb-5 group">
+      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search by name or position (e.g. lw)..." class="w-full bg-gray-900/60 border border-gray-800 rounded-xl pl-5 pr-12 py-3.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500/60 focus:ring-1 focus:ring-yellow-500/30 transition-all shadow-sm">
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center pointer-events-none">
+        <i class="fa-solid fa-magnifying-glass text-gray-500 group-focus-within:text-yellow-500 transition-colors text-sm"></i>
+      </div>
     </div>
 
-    <!-- Rankings Table -->
-    <div class="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 shadow-lg">
-      <table class="w-full text-sm sm:text-base">
-        <thead class="bg-gray-900/50">
-          <tr class="border-b border-gray-800">
-            <th class="px-6 py-4 text-left font-semibold text-gray-400 w-20">Rank</th>
-            <th class="px-6 py-4 text-left font-semibold text-gray-400" id="nameHeader">Player</th>
-            <th class="px-6 py-4 text-right font-semibold text-gray-400" id="regionHeader">Region</th>
-          </tr>
-        </thead>
-        <tbody id="rankingTable" class="divide-y divide-gray-800/60"></tbody>
-      </table>
+    <!-- Main Container -->
+    <div class="bg-gray-900/40 rounded-2xl border border-gray-800/80 shadow-xl overflow-hidden backdrop-blur-sm">
       
-      <div id="emptyState" class="hidden text-center py-12 text-gray-500">
-        <i class="fa-solid fa-ghost text-3xl mb-3 opacity-50"></i>
-        <p>No results found</p>
+      <!-- List Headers -->
+      <div class="flex items-center justify-between px-5 py-3 border-b border-gray-800/60 bg-gray-900/30 text-xs font-bold uppercase tracking-wider text-gray-400">
+        <div class="flex items-center gap-4">
+          <span class="w-8 text-center">Rank</span>
+          <span id="nameHeader">Player</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="listCounter" class="bg-gray-800 text-gray-400 font-semibold px-2 py-0.5 rounded text-[10px]">0</span>
+          <span id="infoHeader">Info</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Items List -->
+      <div id="rankingList" class="divide-y divide-gray-800/40"></div>
+      
+      <!-- Empty Results State -->
+      <div id="emptyState" class="hidden text-center py-16 text-gray-500">
+        <i class="fa-solid fa-ghost text-4xl mb-3 text-gray-600/60"></i>
+        <p class="text-sm">No results match your search parameters</p>
       </div>
     </div>
 
     <!-- Footer Credit Message -->
-    <p class="text-center text-gray-600 text-xs mt-8 tracking-wider uppercase font-medium">
+    <p class="text-center text-gray-600 text-[10px] mt-10 tracking-widest uppercase font-semibold border-t border-gray-900 pt-6">
       Made by Yareubad123
     </p>
   </div>
@@ -72,26 +92,16 @@
     // EDIT YOUR LEADERBOARD DATA HERE
     // =======================================================
     // Regions available: "NA", "EU", "Other"
+    // Positions available: "gk", "cdm", "lw", "rw" (or multiple e.g. "cdm/lw")
     
     const PLAYERS_LEADERBOARD = [
-      { rank: 1, name: "Yareubad123", region: "NA" },
-      { rank: 2, name: "Russ", region: "NA" },
-      { rank: 3, name: "Knorg", region: "NA" },
-      { rank: 4, name: "RobloxBallKing", region: "EU" },
-      { rank: 5, name: "SpeedDemon88", region: "Other" },
-      { rank: 6, name: "CaptainTouch", region: "NA" },
-      { rank: 7, name: "EuroFinisher", region: "EU" },
-      { rank: 8, name: "BallWizard99", region: "Other" },
-      { rank: 9, name: "QuickFeetRoblox", region: "NA" },
+      { rank: 1, name: "Yareubad123", region: "NA", position: "lw" },
+      { rank: 2, name: "Knorg", region: "NA", position: "gk" }
     ];
 
     const CLANS_LEADERBOARD = [
       { rank: 1, name: "GODS" },
-      { rank: 2, name: "VTX" },
-      { rank: 3, name: "Roblox United" },
-      { rank: 4, name: "Shadow League" },
-      { rank: 5, name: "Goal Machine" },
-      { rank: 6, name: "Victory Touch" },
+      { rank: 2, name: "VTX" }
     ];
 
     // =======================================================
@@ -100,10 +110,13 @@
     let currentTab = 0;
     let currentRegion = 0;
 
-    function renderTable(data) {
-      const tbody = document.getElementById('rankingTable');
+    function renderList(data) {
+      const listContainer = document.getElementById('rankingList');
       const emptyState = document.getElementById('emptyState');
-      tbody.innerHTML = '';
+      const counterBadge = document.getElementById('listCounter');
+      
+      listContainer.innerHTML = '';
+      counterBadge.textContent = `${data.length} Total`;
 
       if (data.length === 0) {
         emptyState.classList.remove('hidden');
@@ -113,36 +126,55 @@
       }
 
       data.forEach(item => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-gray-800/50 transition-colors duration-150 group';
+        const itemRow = document.createElement('div');
+        itemRow.className = 'flex items-center justify-between px-5 py-4 hover:bg-gray-800/10 active:bg-gray-800/20 transition-all duration-150 group';
 
-        let rankBadge = `<span class="text-gray-400 font-semibold inline-flex w-8 h-8 items-center justify-center">${item.rank}</span>`;
-        if (item.rank === 1) rankBadge = `<span class="rank-1 inline-flex w-8 h-8 items-center justify-center rounded-xl">${item.rank}</span>`;
-        else if (item.rank === 2) rankBadge = `<span class="rank-2 inline-flex w-8 h-8 items-center justify-center rounded-xl">${item.rank}</span>`;
-        else if (item.rank === 3) rankBadge = `<span class="rank-3 inline-flex w-8 h-8 items-center justify-center rounded-xl">${item.rank}</span>`;
+        let rankBox = `<span class="text-gray-500 font-bold inline-flex w-7 h-7 text-xs items-center justify-center">${item.rank}</span>`;
+        if (item.rank === 1) rankBox = `<span class="rank-1 inline-flex w-7 h-7 text-xs items-center justify-center rounded-lg">${item.rank}</span>`;
+        else if (item.rank === 2) rankBox = `<span class="rank-2 inline-flex w-7 h-7 text-xs items-center justify-center rounded-lg">${item.rank}</span>`;
+        else if (item.rank === 3) rankBox = `<span class="rank-3 inline-flex w-7 h-7 text-xs items-center justify-center rounded-lg">${item.rank}</span>`;
 
-        tr.innerHTML = `
-          <td class="px-6 py-4">${rankBadge}</td>
-          <td class="px-6 py-4 font-medium text-gray-200 group-hover:text-white transition-colors">${item.name}</td>
-          ${currentTab === 0 ? `<td class="px-6 py-4 text-right text-gray-500">${item.region}</td>` : ''}
+        // Force everyone to show the "New" status badge automatically
+        let statusTag = `<span class="ml-2 bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"><i class="fa-solid fa-star text-[9px] mr-1"></i>New</span>`;
+
+        let infoSection = '';
+        if (currentTab === 0) {
+          infoSection = `
+            <div class="flex items-center gap-3 pl-2 shrink-0">
+              <span class="text-gray-300 font-bold uppercase text-[10px] tracking-wider bg-gray-800 border border-gray-700/60 px-2 py-1 rounded-md text-center">${item.position || '—'}</span>
+              <span class="text-xs text-gray-500 font-medium min-w-[24px] text-right">${item.region}</span>
+            </div>
+          `;
+        } else {
+          // Changed text badge to Inactive with a muted styling
+          infoSection = `
+            <div class="flex items-center pl-2 shrink-0">
+              <span class="text-[10px] font-bold text-rose-400 tracking-widest uppercase bg-rose-950/30 border border-rose-900/50 px-2 py-1 rounded-md">Inactive</span>
+            </div>
+          `;
+        }
+
+        itemRow.innerHTML = `
+          <div class="flex items-center gap-4 min-w-0 pr-2 group-hover:translate-x-0.5 transition-transform duration-150">
+            <div class="shrink-0">${rankBox}</div>
+            <div class="flex items-center min-w-0">
+              <span class="font-semibold text-gray-200 group-hover:text-white transition-colors truncate text-sm sm:text-base">${item.name}</span>
+              ${statusTag}
+            </div>
+          </div>
+          ${infoSection}
         `;
-        tbody.appendChild(tr);
+        
+        listContainer.appendChild(itemRow);
       });
     }
 
     function switchTab(tab) {
       currentTab = tab;
-      const tab0 = document.getElementById('tab-0');
-      const tab1 = document.getElementById('tab-1');
-      
-      const activeClass = "tab-btn px-8 py-2.5 rounded-xl font-semibold bg-white text-black shadow-sm transition-all duration-200";
-      const inactiveClass = "tab-btn px-8 py-2.5 rounded-xl font-semibold text-gray-400 hover:text-white transition-all duration-200";
-
-      tab0.className = tab === 0 ? activeClass : inactiveClass;
-      tab1.className = tab === 1 ? activeClass : inactiveClass;
+      updateTabStyles();
 
       document.getElementById('nameHeader').textContent = tab === 0 ? 'Player' : 'Clan';
-      document.getElementById('regionHeader').style.display = tab === 0 ? 'table-cell' : 'none';
+      document.getElementById('infoHeader').textContent = tab === 0 ? 'Info' : 'Type';
       document.getElementById('regionFilters').style.display = tab === 0 ? 'flex' : 'none';
 
       currentRegion = 0;
@@ -152,6 +184,20 @@
       applyFilters();
     }
 
+    function updateTabStyles() {
+      const activeClass = "flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg bg-yellow-500 text-black text-xs font-bold whitespace-nowrap shadow-sm transition-all duration-150 border border-yellow-400";
+      const inactiveClass = "flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-gray-400 hover:bg-gray-800/80 hover:text-white text-xs font-semibold whitespace-nowrap transition-all duration-150";
+
+      const tab0 = document.getElementById('tab-0');
+      const tab1 = document.getElementById('tab-1');
+
+      tab0.textContent = "Players";
+      tab1.textContent = "Clans";
+
+      tab0.className = currentTab === 0 ? activeClass : inactiveClass;
+      tab1.className = currentTab === 1 ? activeClass : inactiveClass;
+    }
+
     function filterRegion(region) {
       currentRegion = region;
       updateRegionStyles();
@@ -159,8 +205,8 @@
     }
 
     function updateRegionStyles() {
-      const activeClass = "region-btn px-6 py-2 rounded-xl bg-white text-black font-medium whitespace-nowrap shadow-sm transition-all duration-200";
-      const inactiveClass = "region-btn px-6 py-2 rounded-xl bg-gray-900 border border-gray-800 text-gray-400 hover:bg-gray-800 hover:text-white whitespace-nowrap transition-all duration-200";
+      const activeClass = "region-btn px-5 py-1.5 rounded-lg bg-yellow-500 text-black text-xs font-bold whitespace-nowrap shadow-sm transition-all duration-150 border border-yellow-400";
+      const inactiveClass = "region-btn px-5 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-gray-400 hover:bg-gray-800/80 hover:text-white text-xs font-semibold whitespace-nowrap transition-all duration-150";
 
       document.querySelectorAll('.region-btn').forEach((btn, i) => {
         btn.className = i === currentRegion ? activeClass : inactiveClass;
@@ -177,10 +223,14 @@
       }
 
       if (query) {
-        data = data.filter(item => item.name.toLowerCase().includes(query));
+        data = data.filter(item => {
+          const matchName = item.name.toLowerCase().includes(query);
+          const matchPosition = item.position && item.position.toLowerCase().includes(query);
+          return matchName || matchPosition;
+        });
       }
       
-      renderTable(data);
+      renderList(data);
     }
 
     window.onload = () => {
