@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Touch Football Rankings</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link class="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <style>
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
     .rank-1 { background: linear-gradient(135deg, #fde047, #eab308); color: #000; font-weight: 700; box-shadow: 0 0 12px rgba(234, 179, 8, 0.4); }
@@ -15,6 +15,18 @@
     /* Smooth scrollbar hide */
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Accordion transition utility */
+    .details-container {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.2s ease-out, opacity 0.2s ease-out;
+      opacity: 0;
+    }
+    .details-container.open {
+      max-height: 200px;
+      opacity: 1;
+    }
   </style>
 </head>
 <body class="bg-[#0b0f19] text-gray-200 min-h-screen selection:bg-yellow-500 selection:text-black antialiased">
@@ -30,7 +42,7 @@
       <!-- EST Timestamp -->
       <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 bg-gray-900/50 border border-gray-800/80 rounded-full text-[11px] text-gray-400 font-medium shadow-sm">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>Last Updated: <span class="text-gray-300 font-semibold">Jun 4, 2026, 12:34 AM EST</span></span>
+        <span>Last Updated: <span class="text-gray-300 font-semibold">Jun 5, 2026, 8:52 PM EST</span></span>
       </div>
     </div>
 
@@ -91,17 +103,42 @@
     // =======================================================
     // EDIT YOUR LEADERBOARD DATA HERE
     // =======================================================
-    // Regions available: "NA", "EU", "Other"
-    // Positions available: "gk", "cdm", "lw", "rw" (or multiple e.g. "cdm/lw")
-    
     const PLAYERS_LEADERBOARD = [
-      { rank: 1, name: "Yareubad123", region: "NA", position: "lw" },
-      { rank: 2, name: "Knorg", region: "NA", position: "gk" }
+      { 
+        rank: 1, 
+        name: "Yareubad123", 
+        region: "NA", 
+        positions: ["lw"], 
+        image: "", 
+        started: "", 
+        notes: "" 
+      },
+      { 
+        rank: 2, 
+        name: "Knorg", 
+        region: "NA", 
+        positions: ["all rounder"], 
+        image: "", 
+        started: "", 
+        notes: "" 
+      }
     ];
 
     const CLANS_LEADERBOARD = [
-      { rank: 1, name: "GODS" },
-      { rank: 2, name: "VTX" }
+      { 
+        rank: 1, 
+        name: "GODS", 
+        image: "", 
+        founded: "", 
+        notes: "" 
+      },
+      { 
+        rank: 2, 
+        name: "VTX", 
+        image: "", 
+        founded: "", 
+        notes: "" 
+      }
     ];
 
     // =======================================================
@@ -125,48 +162,116 @@
         emptyState.classList.add('hidden');
       }
 
-      data.forEach(item => {
-        const itemRow = document.createElement('div');
-        itemRow.className = 'flex items-center justify-between px-5 py-4 hover:bg-gray-800/10 active:bg-gray-800/20 transition-all duration-150 group';
+      data.forEach((item, index) => {
+        const itemWrapper = document.createElement('div');
+        itemWrapper.className = 'border-b border-gray-800/40 last:border-0';
+        const rowId = `row-${currentTab}-${index}`;
 
         let rankBox = `<span class="text-gray-500 font-bold inline-flex w-7 h-7 text-xs items-center justify-center">${item.rank}</span>`;
         if (item.rank === 1) rankBox = `<span class="rank-1 inline-flex w-7 h-7 text-xs items-center justify-center rounded-lg">${item.rank}</span>`;
         else if (item.rank === 2) rankBox = `<span class="rank-2 inline-flex w-7 h-7 text-xs items-center justify-center rounded-lg">${item.rank}</span>`;
         else if (item.rank === 3) rankBox = `<span class="rank-3 inline-flex w-7 h-7 text-xs items-center justify-center rounded-lg">${item.rank}</span>`;
 
-        // Force everyone to show the "New" status badge automatically
-        let statusTag = `<span class="ml-2 bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"><i class="fa-solid fa-star text-[9px] mr-1"></i>New</span>`;
+        let avatarHtml = '';
+        if (item.image && item.image.trim() !== "") {
+          avatarHtml = `<img src="${item.image}" alt="${item.name}" class="w-8 h-8 rounded-full border border-gray-700 object-cover shrink-0">`;
+        } else {
+          const fallbackBg = currentTab === 0 ? 'bg-gray-800 text-gray-400' : 'bg-rose-950/40 text-rose-400 border border-rose-900/30';
+          avatarHtml = `<div class="w-8 h-8 rounded-full ${fallbackBg} flex items-center justify-center shrink-0 text-xs"><i class="fa-solid ${currentTab === 0 ? 'fa-user' : 'fa-shield-halved'}"></i></div>`;
+        }
 
-        let infoSection = '';
+        let rowInnerStructure = '';
+
         if (currentTab === 0) {
-          infoSection = `
-            <div class="flex items-center gap-3 pl-2 shrink-0">
-              <span class="text-gray-300 font-bold uppercase text-[10px] tracking-wider bg-gray-800 border border-gray-700/60 px-2 py-1 rounded-md text-center">${item.position || '—'}</span>
+          // PLAYER TAB LAYOUT
+          let positionBadges = '';
+          if (item.positions && item.positions.length > 0) {
+            positionBadges = item.positions.map(pos => 
+              `<span class="text-gray-300 font-bold uppercase text-[9px] tracking-wider bg-gray-800 border border-gray-700/60 px-1.5 py-0.5 rounded-md whitespace-nowrap">${pos}</span>`
+            ).join('');
+          } else {
+            positionBadges = `<span class="text-gray-300 font-bold uppercase text-[10px] bg-gray-800 px-1.5 py-0.5 rounded-md">—</span>`;
+          }
+
+          rowInnerStructure = `
+            <div class="flex items-center gap-3 shrink-0">
+              <div>${rankBox}</div>
+              ${avatarHtml}
+            </div>
+            <div class="flex flex-col justify-center min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-gray-200 group-hover:text-white transition-colors text-sm sm:text-base break-words">${item.name}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 pl-2">
+              <div class="flex gap-1 justify-end">${positionBadges}</div>
               <span class="text-xs text-gray-500 font-medium min-w-[24px] text-right">${item.region}</span>
+              <i class="fa-solid fa-chevron-down text-gray-600 group-hover:text-gray-400 transition-all duration-200 text-xs ml-1 chevron-icon"></i>
             </div>
           `;
         } else {
-          // Changed text badge to Inactive with a muted styling
-          infoSection = `
-            <div class="flex items-center pl-2 shrink-0">
-              <span class="text-[10px] font-bold text-rose-400 tracking-widest uppercase bg-rose-950/30 border border-rose-900/50 px-2 py-1 rounded-md">Inactive</span>
+          // CLAN TAB LAYOUT
+          let clanStatusTag = `<span class="text-[9px] font-bold text-rose-400 tracking-wider uppercase bg-rose-950/40 border border-rose-900/50 px-2 py-0.5 rounded-md inline-flex items-center w-fit">Inactive</span>`;
+
+          rowInnerStructure = `
+            <div class="flex items-center gap-3 shrink-0">
+              <div>${rankBox}</div>
+              ${avatarHtml}
+            </div>
+            <div class="flex flex-col justify-center min-w-0 flex-1 gap-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-gray-200 group-hover:text-white transition-colors text-sm sm:text-base break-words">${item.name}</span>
+              </div>
+              <div>
+                ${clanStatusTag}
+              </div>
+            </div>
+            <div class="flex items-center shrink-0 pl-2">
+              <i class="fa-solid fa-chevron-down text-gray-600 group-hover:text-gray-400 transition-all duration-200 text-xs chevron-icon"></i>
             </div>
           `;
         }
 
-        itemRow.innerHTML = `
-          <div class="flex items-center gap-4 min-w-0 pr-2 group-hover:translate-x-0.5 transition-transform duration-150">
-            <div class="shrink-0">${rankBox}</div>
-            <div class="flex items-center min-w-0">
-              <span class="font-semibold text-gray-200 group-hover:text-white transition-colors truncate text-sm sm:text-base">${item.name}</span>
-              ${statusTag}
+        const dateBlockLabel = currentTab === 0 ? 'Started TFB' : 'Founded';
+        const dateValue = currentTab === 0 ? item.started : item.founded;
+        const noteBlockLabel = currentTab === 0 ? 'Bio' : 'Clan Bio';
+
+        itemWrapper.innerHTML = `
+          <div onclick="toggleRowDetails('${rowId}', this)" class="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 py-4 hover:bg-gray-800/10 active:bg-gray-800/20 transition-all duration-150 group cursor-pointer select-none">
+            ${rowInnerStructure}
+          </div>
+
+          <!-- Accordion panel -->
+          <div id="${rowId}" class="details-container bg-gray-950/20 border-t border-gray-800/30">
+            <div class="px-5 pb-5 pt-3">
+              <div class="bg-gray-950/40 border border-gray-800/60 rounded-xl p-3 mb-3">
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">${dateBlockLabel}</p>
+                <p class="text-sm font-bold text-white mt-0.5">${dateValue || '—'}</p>
+              </div>
+              <div class="bg-gray-950/40 border border-gray-800/60 rounded-xl p-3">
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">${noteBlockLabel}</p>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.notes || 'No info provided yet.'}</p>
+              </div>
             </div>
           </div>
-          ${infoSection}
         `;
         
-        listContainer.appendChild(itemRow);
+        listContainer.appendChild(itemWrapper);
       });
+    }
+
+    function toggleRowDetails(rowId, rowElement) {
+      const detailsElement = document.getElementById(rowId);
+      const isOpen = detailsElement.classList.contains('open');
+      
+      document.querySelectorAll('.details-container').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.chevron-icon').forEach(el => el.classList.remove('rotate-180'));
+
+      if (!isOpen) {
+        detailsElement.classList.add('open');
+        const chevron = rowElement.querySelector('.chevron-icon');
+        if (chevron) chevron.classList.add('rotate-180');
+      }
     }
 
     function switchTab(tab) {
@@ -174,7 +279,7 @@
       updateTabStyles();
 
       document.getElementById('nameHeader').textContent = tab === 0 ? 'Player' : 'Clan';
-      document.getElementById('infoHeader').textContent = tab === 0 ? 'Info' : 'Type';
+      document.getElementById('infoHeader').textContent = tab === 0 ? 'Info' : 'View';
       document.getElementById('regionFilters').style.display = tab === 0 ? 'flex' : 'none';
 
       currentRegion = 0;
@@ -225,7 +330,7 @@
       if (query) {
         data = data.filter(item => {
           const matchName = item.name.toLowerCase().includes(query);
-          const matchPosition = item.position && item.position.toLowerCase().includes(query);
+          const matchPosition = item.positions && item.positions.some(pos => pos.toLowerCase().includes(query));
           return matchName || matchPosition;
         });
       }
