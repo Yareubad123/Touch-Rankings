@@ -48,8 +48,9 @@
 
     <!-- Main Navigation Tabs -->
     <div class="flex justify-center gap-2 mb-4">
-      <button onclick="switchTab(0)" id="tab-0" class="flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
-      <button onclick="switchTab(1)" id="tab-1" class="flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
+      <button onclick="switchTab(0)" id="tab-0" class="flex-1 sm:flex-initial text-center px-4 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
+      <button onclick="switchTab(1)" id="tab-1" class="flex-1 sm:flex-initial text-center px-4 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
+      <button onclick="switchTab(2)" id="tab-2" class="flex-1 sm:flex-initial text-center px-4 py-1.5 rounded-lg text-xs font-bold transition-all duration-150 whitespace-nowrap shadow-sm border"></button>
     </div>
 
     <!-- Region Filters -->
@@ -80,7 +81,7 @@
         </div>
         <div class="flex items-center gap-3">
           <span id="listCounter" class="bg-gray-800 text-gray-400 font-semibold px-2 py-0.5 rounded text-[10px]">0</span>
-          <span id="infoHeader">Info</span>
+          <span id="infoHeader">Region</span>
         </div>
       </div>
 
@@ -129,6 +130,7 @@
       { 
         rank: 1, 
         name: "GODS", 
+        region: ["NA", "EU", "OC"], 
         image: "", 
         notes: "", 
         achievements: "" 
@@ -136,9 +138,27 @@
       { 
         rank: 2, 
         name: "VTX", 
+        region: ["NA", "EU"], 
         image: "", 
         notes: "", 
         achievements: "" 
+      }
+    ];
+
+    const LEAGUES_LEADERBOARD = [
+      { 
+        rank: 1, 
+        name: "TSW", 
+        members: "", 
+        image: "", 
+        notes: "" 
+      },
+      { 
+        rank: 2, 
+        name: "TFL", 
+        members: "", 
+        image: "", 
+        notes: "" 
       }
     ];
 
@@ -147,6 +167,14 @@
     // =======================================================
     let currentTab = 0;
     let currentRegion = 0;
+    const regionList = r => Array.isArray(r) ? r : (r ? [r] : []);
+    const regionText = r => regionList(r).join('/') || '—';
+    const REGIONS = ['General', 'NA', 'EU', 'SA', 'OC'];
+    const TAB_CONFIG = [
+      { label: 'Players', name: 'Player', header: 'Region', placeholder: 'Search by name or position (e.g. lw)...', data: () => PLAYERS_LEADERBOARD, icon: 'fa-user', bio: 'Bio' },
+      { label: 'Clans', name: 'Clan', header: 'Region', placeholder: 'Search clans by name...', data: () => CLANS_LEADERBOARD, icon: 'fa-shield-halved', bio: 'Clan Bio' },
+      { label: 'Leagues', name: 'League', header: 'Members', placeholder: 'Search leagues by name...', data: () => LEAGUES_LEADERBOARD, icon: 'fa-trophy', bio: 'League Bio' }
+    ];
 
     function renderList(data) {
       const listContainer = document.getElementById('rankingList');
@@ -177,8 +205,12 @@
         if (item.image && item.image.trim() !== "") {
           avatarHtml = `<img src="${item.image}" alt="${item.name}" class="w-8 h-8 rounded-full border border-gray-700 object-cover shrink-0">`;
         } else {
-          const fallbackBg = currentTab === 0 ? 'bg-gray-800 text-gray-400' : 'bg-rose-950/40 text-rose-400 border border-rose-900/30';
-          avatarHtml = `<div class="w-8 h-8 rounded-full ${fallbackBg} flex items-center justify-center shrink-0 text-xs"><i class="fa-solid ${currentTab === 0 ? 'fa-user' : 'fa-shield-halved'}"></i></div>`;
+          const fallbackStyles = [
+            'bg-gray-800 text-gray-400',
+            'bg-rose-950/40 text-rose-400 border border-rose-900/30',
+            'bg-sky-950/40 text-sky-400 border border-sky-900/30'
+          ];
+          avatarHtml = `<div class="w-8 h-8 rounded-full ${fallbackStyles[currentTab]} flex items-center justify-center shrink-0 text-xs"><i class="fa-solid ${TAB_CONFIG[currentTab].icon}"></i></div>`;
         }
 
         let rowInnerStructure = '';
@@ -206,11 +238,11 @@
             </div>
             <div class="flex items-center gap-3 shrink-0 pl-2">
               <div class="flex gap-1 justify-end">${positionBadges}</div>
-              <span class="text-xs text-gray-500 font-medium min-w-[24px] text-right">${item.region}</span>
+              <span class="text-xs text-gray-500 font-medium min-w-[24px] text-right">${regionText(item.region)}</span>
               <i class="fa-solid fa-chevron-down text-gray-600 group-hover:text-gray-400 transition-all duration-200 text-xs ml-1 chevron-icon"></i>
             </div>
           `;
-        } else {
+        } else if (currentTab === 1) {
           // CLAN TAB LAYOUT
           let clanStatusTag = `<span class="text-[9px] font-bold text-rose-400 tracking-wider uppercase bg-rose-950/40 border border-rose-900/50 px-2 py-0.5 rounded-md inline-flex items-center w-fit">Inactive</span>`;
 
@@ -227,13 +259,31 @@
                 ${clanStatusTag}
               </div>
             </div>
-            <div class="flex items-center shrink-0 pl-2">
-              <i class="fa-solid fa-chevron-down text-gray-600 group-hover:text-gray-400 transition-all duration-200 text-xs chevron-icon"></i>
+            <div class="flex items-center gap-3 shrink-0 pl-2">
+              <span class="text-xs text-gray-500 font-medium min-w-[24px] text-right">${regionText(item.region)}</span>
+              <i class="fa-solid fa-chevron-down text-gray-600 group-hover:text-gray-400 transition-all duration-200 text-xs ml-1 chevron-icon"></i>
+            </div>
+          `;
+        } else {
+          // LEAGUE TAB LAYOUT
+          rowInnerStructure = `
+            <div class="flex items-center gap-3 shrink-0">
+              <div>${rankBox}</div>
+              ${avatarHtml}
+            </div>
+            <div class="flex flex-col justify-center min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-gray-200 group-hover:text-white transition-colors text-sm sm:text-base break-words">${item.name}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 pl-2">
+              <span class="inline-flex items-center gap-1 text-xs text-gray-400 font-semibold bg-gray-800 border border-gray-700/60 px-1.5 py-0.5 rounded-md whitespace-nowrap"><i class="fa-solid fa-users text-[9px] text-gray-500"></i>${item.members || '—'}</span>
+              <i class="fa-solid fa-chevron-down text-gray-600 group-hover:text-gray-400 transition-all duration-200 text-xs ml-1 chevron-icon"></i>
             </div>
           `;
         }
 
-        const noteBlockLabel = currentTab === 0 ? 'Bio' : 'Clan Bio';
+        const noteBlockLabel = TAB_CONFIG[currentTab].bio;
 
         itemWrapper.innerHTML = `
           <div onclick="toggleRowDetails('${rowId}', this)" class="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 py-4 hover:bg-gray-800/10 active:bg-gray-800/20 transition-all duration-150 group cursor-pointer select-none">
@@ -247,11 +297,11 @@
                 <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">${noteBlockLabel}</p>
                 <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.notes || 'No info provided yet.'}</p>
               </div>
-              ${`
+              ${currentTab !== 2 ? `
               <div class="bg-gray-950/40 border border-gray-800/60 rounded-xl p-3 mt-3">
-                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider"><i class="fa-solid fa-trophy text-yellow-500 mr-1"></i>Notable Achievements</p>
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider"><i class="fa-solid fa-trophy text-yellow-500 mr-1"></i>Achievements</p>
                 <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.achievements || 'None listed yet.'}</p>
-              </div>`}
+              </div>` : ''}
             </div>
           </div>
         `;
@@ -276,12 +326,13 @@
 
     function switchTab(tab) {
       currentTab = tab;
+      const cfg = TAB_CONFIG[tab];
       updateTabStyles();
 
-      document.getElementById('nameHeader').textContent = tab === 0 ? 'Player' : 'Clan';
-      document.getElementById('infoHeader').textContent = tab === 0 ? 'Info' : 'View';
-      document.getElementById('regionFilters').style.display = tab === 0 ? 'flex' : 'none';
-      document.getElementById('searchInput').placeholder = tab === 0 ? 'Search by name or position (e.g. lw)...' : 'Search clans by name...';
+      document.getElementById('nameHeader').textContent = cfg.name;
+      document.getElementById('infoHeader').textContent = cfg.header;
+      document.getElementById('searchInput').placeholder = cfg.placeholder;
+      document.getElementById('regionFilters').style.display = tab === 2 ? 'none' : 'flex';
 
       currentRegion = 0;
       document.getElementById('searchInput').value = '';
@@ -291,17 +342,14 @@
     }
 
     function updateTabStyles() {
-      const activeClass = "flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg bg-yellow-500 text-black text-xs font-bold whitespace-nowrap shadow-sm transition-all duration-150 border border-yellow-400";
-      const inactiveClass = "flex-1 sm:flex-initial text-center px-8 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-gray-400 hover:bg-gray-800/80 hover:text-white text-xs font-semibold whitespace-nowrap transition-all duration-150";
+      const activeClass = "flex-1 sm:flex-initial text-center px-4 py-1.5 rounded-lg bg-yellow-500 text-black text-xs font-bold whitespace-nowrap shadow-sm transition-all duration-150 border border-yellow-400";
+      const inactiveClass = "flex-1 sm:flex-initial text-center px-4 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-gray-400 hover:bg-gray-800/80 hover:text-white text-xs font-semibold whitespace-nowrap transition-all duration-150";
 
-      const tab0 = document.getElementById('tab-0');
-      const tab1 = document.getElementById('tab-1');
-
-      tab0.textContent = "Players";
-      tab1.textContent = "Clans";
-
-      tab0.className = currentTab === 0 ? activeClass : inactiveClass;
-      tab1.className = currentTab === 1 ? activeClass : inactiveClass;
+      TAB_CONFIG.forEach((cfg, i) => {
+        const el = document.getElementById('tab-' + i);
+        el.textContent = cfg.label;
+        el.className = currentTab === i ? activeClass : inactiveClass;
+      });
     }
 
     function filterRegion(region) {
@@ -321,11 +369,10 @@
 
     function applyFilters() {
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      let data = currentTab === 0 ? [...PLAYERS_LEADERBOARD] : [...CLANS_LEADERBOARD];
+      let data = [...TAB_CONFIG[currentTab].data()].sort((x, y) => x.rank - y.rank);
       
-      if (currentTab === 0 && currentRegion !== 0) {
-        const regions = ['General', 'NA', 'EU', 'SA', 'OC'];
-        data = data.filter(item => item.region === regions[currentRegion]);
+      if (currentTab !== 2 && currentRegion !== 0) {
+        data = data.filter(item => regionList(item.region).includes(REGIONS[currentRegion]));
       }
 
       if (query) {
