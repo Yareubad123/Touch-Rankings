@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Touch Football Rankings</title>
+  <title>Touch Rankings</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link class="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <style>
@@ -24,7 +24,7 @@
       opacity: 0;
     }
     .details-container.open {
-      max-height: 200px;
+      max-height: 600px;
       opacity: 1;
     }
   </style>
@@ -35,7 +35,7 @@
     <!-- Header Section -->
     <div class="text-center mb-6">
       <h1 class="text-3xl font-extrabold text-white tracking-tight sm:text-4xl bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">
-        Touch Football Rankings
+        Touch Rankings
       </h1>
       <p class="text-xs text-gray-500 mt-2 tracking-wide uppercase">The best players & clans in the community</p>
       
@@ -57,7 +57,8 @@
       <button onclick="filterRegion(0)" id="region-0" class="region-btn snap-items">General</button>
       <button onclick="filterRegion(1)" id="region-1" class="region-btn snap-items">NA</button>
       <button onclick="filterRegion(2)" id="region-2" class="region-btn snap-items">EU</button>
-      <button onclick="filterRegion(3)" id="region-3" class="region-btn snap-items">Other</button>
+      <button onclick="filterRegion(3)" id="region-3" class="region-btn snap-items">SA</button>
+      <button onclick="filterRegion(4)" id="region-4" class="region-btn snap-items">OC</button>
     </div>
 
     <!-- Search Box -->
@@ -110,8 +111,8 @@
         region: "NA", 
         positions: ["lw"], 
         image: "", 
-        started: "", 
-        notes: "" 
+        notes: "", 
+        achievements: "" 
       },
       { 
         rank: 2, 
@@ -119,8 +120,8 @@
         region: "NA", 
         positions: ["all rounder"], 
         image: "", 
-        started: "", 
-        notes: "" 
+        notes: "", 
+        achievements: "" 
       }
     ];
 
@@ -129,15 +130,15 @@
         rank: 1, 
         name: "GODS", 
         image: "", 
-        founded: "", 
-        notes: "" 
+        notes: "", 
+        achievements: "" 
       },
       { 
         rank: 2, 
         name: "VTX", 
         image: "", 
-        founded: "", 
-        notes: "" 
+        notes: "", 
+        achievements: "" 
       }
     ];
 
@@ -232,8 +233,6 @@
           `;
         }
 
-        const dateBlockLabel = currentTab === 0 ? 'Started TFB' : 'Founded';
-        const dateValue = currentTab === 0 ? item.started : item.founded;
         const noteBlockLabel = currentTab === 0 ? 'Bio' : 'Clan Bio';
 
         itemWrapper.innerHTML = `
@@ -244,14 +243,15 @@
           <!-- Accordion panel -->
           <div id="${rowId}" class="details-container bg-gray-950/20 border-t border-gray-800/30">
             <div class="px-5 pb-5 pt-3">
-              <div class="bg-gray-950/40 border border-gray-800/60 rounded-xl p-3 mb-3">
-                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">${dateBlockLabel}</p>
-                <p class="text-sm font-bold text-white mt-0.5">${dateValue || '—'}</p>
-              </div>
               <div class="bg-gray-950/40 border border-gray-800/60 rounded-xl p-3">
                 <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">${noteBlockLabel}</p>
                 <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.notes || 'No info provided yet.'}</p>
               </div>
+              ${`
+              <div class="bg-gray-950/40 border border-gray-800/60 rounded-xl p-3 mt-3">
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider"><i class="fa-solid fa-trophy text-yellow-500 mr-1"></i>Notable Achievements</p>
+                <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.achievements || 'None listed yet.'}</p>
+              </div>`}
             </div>
           </div>
         `;
@@ -281,6 +281,7 @@
       document.getElementById('nameHeader').textContent = tab === 0 ? 'Player' : 'Clan';
       document.getElementById('infoHeader').textContent = tab === 0 ? 'Info' : 'View';
       document.getElementById('regionFilters').style.display = tab === 0 ? 'flex' : 'none';
+      document.getElementById('searchInput').placeholder = tab === 0 ? 'Search by name or position (e.g. lw)...' : 'Search clans by name...';
 
       currentRegion = 0;
       document.getElementById('searchInput').value = '';
@@ -323,7 +324,7 @@
       let data = currentTab === 0 ? [...PLAYERS_LEADERBOARD] : [...CLANS_LEADERBOARD];
       
       if (currentTab === 0 && currentRegion !== 0) {
-        const regions = ['General', 'NA', 'EU', 'Other'];
+        const regions = ['General', 'NA', 'EU', 'SA', 'OC'];
         data = data.filter(item => item.region === regions[currentRegion]);
       }
 
